@@ -1,84 +1,127 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShohMot: shaxmat va shashka</title><style>
-*{box-sizing:border-box;margin:0}
-body{background:#302e2b;color:#fff;font:15px/1.4 system-ui,sans-serif;padding:12px}
-main{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start}
-.game{width:min(100%,calc(100vh - 130px),720px);min-width:min(100%,320px)}
-.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
-.clock{font:700 24px system-ui;background:#262421;color:#999;padding:4px 16px;border-radius:4px;min-width:110px;text-align:right}
-.clock.on{background:#fff;color:#262421}
-#board{position:relative;aspect-ratio:1;touch-action:none;user-select:none;cursor:pointer;border-radius:3px;overflow:hidden;box-shadow:0 0 0 4px #5b3b1f}
-.sq,.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%}
-.sq{background:#ecd2a4;color:#a8784a;font-size:12px;font-weight:700;padding:2px 3px}
-.sq.d{background:#b58660;color:#ecd2a4}
-.sq.last,.sq.sel{box-shadow:inset 0 0 0 100px #ffe03a55}
-.sq.chk{background-image:radial-gradient(#f00,#f000 75%)}
-.sq.go::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#0003}
-.sq.go.cap::after{inset:0;background:none;border:6px solid #0003}
-.pc{display:grid;place-items:center;pointer-events:none;z-index:2;transition:transform .2s ease,opacity .15s}
-.pc svg{width:90%;height:90%;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #0006)}
-.w svg{fill:#f4ead2;stroke:#3a2c1c}.b svg{fill:#2e2a27;stroke:#000}
-.pc.drag{transition:none;z-index:5}.pc.gone{opacity:0}
-aside{background:#262421;border-radius:8px;padding:16px;width:min(100%,340px);display:grid;gap:12px}
-#status{font-weight:700;min-height:42px}
-ol{height:200px;overflow:auto;list-style:none;padding:0}
-li{display:grid;grid-template-columns:36px 1fr 1fr;padding:4px 6px}
-li span:first-child{color:#999}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button,select{font:700 14px system-ui;padding:12px;border-radius:6px;border:0;background:#3c3a37;color:#fff;cursor:pointer}
-button.main{background:#81b64c;grid-column:1/-1;font-size:20px;box-shadow:0 4px #5d8a34}
+*{box-sizing:border-box;margin:0;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
+:root{--bg:#0a0e1f;--card:#ffffff0f;--line:#ffffff1a;--a:#7c5cff;--b:#22d3ee;--tx:#eef1ff;--mut:#9aa3c7}
+body{min-height:100vh;color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,sans-serif;background:var(--bg);padding:12px;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 18s ease-in-out infinite alternate}
+body::before{background:#7c5cff;left:-20vmax;top:-20vmax}
+body::after{background:#06b6d4;right:-25vmax;bottom:-25vmax;animation-delay:-9s}
+@keyframes drift{to{translate:8vmax 6vmax}}
+@keyframes float{50%{translate:0 -4px}}
+@keyframes rise{from{opacity:0;translate:0 18px;scale:.97}}
+@keyframes pulse{from{opacity:.4}}
+@keyframes blink{50%{opacity:.55}}
+@keyframes pop{from{scale:.4;opacity:0}}
+@keyframes br{50%{scale:1.35}}
+@keyframes ring{50%{scale:.92}}
+@keyframes msg{from{opacity:0;translate:0 8px}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{to{translate:0 -120vh;rotate:40deg}}
 [hidden]{display:none!important}
-#promo{display:none;position:absolute;inset:0;background:#000a;z-index:9;place-content:center;grid-auto-flow:column;gap:8px}
-#promo svg{width:52px;height:52px}
-input{font:14px system-ui;padding:10px;border-radius:6px;border:0;width:100%;min-width:0}
-#games{display:grid;gap:6px;max-height:260px;overflow:auto}
-#gate{position:fixed;inset:0;z-index:50;background:#302e2b;display:grid;place-items:center;padding:16px}
-#gate .box{width:min(100%,340px);display:grid;gap:12px;text-align:center}
-#cbox{display:grid;gap:6px}
-#msgs{height:140px;overflow:auto;background:#1c1b19;border-radius:6px;padding:6px;font-size:13px;word-break:break-word}
-#msgs .me{color:#9fd36b}
-.row{display:flex;gap:6px}.row button{padding:10px 14px}
-@media (orientation:landscape) and (max-height:520px){
-  body{padding:6px}
-  main{flex-wrap:nowrap;gap:10px}
-  .game{width:calc(100vh - 90px);min-width:0;flex:none}
-  aside{flex:1;width:auto;min-width:0;max-height:calc(100vh - 12px);overflow:auto;padding:10px;gap:8px}
-  aside h1{display:none}
-  ol{height:90px}#msgs{height:80px}
-  .bar{padding:2px 0}.clock{font-size:18px;padding:2px 10px}
+.top{max-width:1180px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;font-size:20px}
+.brand span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));font-size:24px;animation:float 3s ease-in-out infinite}
+.usr{display:flex;gap:10px;align-items:center}
+main{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr) 300px;grid-template-areas:"l g r";gap:16px;align-items:start}
+.left{grid-area:l}.right{grid-area:r}
+.game{grid-area:g;width:min(100%,calc(100vh - 150px),720px);justify-self:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;backdrop-filter:blur(12px)}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 4px}
+.bar b::before{content:"";display:inline-block;width:28px;height:28px;border-radius:50%;margin-right:10px;vertical-align:middle;background:linear-gradient(135deg,var(--a),var(--b))}
+.clock{font:700 22px ui-monospace,Consolas,monospace;background:#ffffff12;color:var(--mut);padding:4px 14px;border-radius:12px;min-width:100px;text-align:center;transition:.25s}
+.clock.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;box-shadow:0 0 18px #7c5cff88}
+.clock.low{background:#ff3b5c;box-shadow:0 0 18px #ff3b5c99;animation:blink .8s infinite}
+#board{position:relative;aspect-ratio:1;touch-action:none;user-select:none;cursor:pointer;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #ffffff22,0 20px 50px #0008,0 0 60px #7c5cff33;animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+.sq,.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%}
+.sq{background:#dfe6ff;color:#6a79c4;font-size:11px;font-weight:700;padding:3px 4px}
+.sq.d{background:#6377c9;color:#dfe6ff}
+.sq.last{box-shadow:inset 0 0 0 100px #22d3ee40}
+.sq.sel{box-shadow:inset 0 0 0 100px #a78bfa77}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(#ff3b5c,#ff3b5c00 72%);animation:pulse .9s ease-in-out infinite alternate}
+.sq.go::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#5b3bd5aa;animation:br 1.4s ease-in-out infinite}
+.sq.go.cap::after{inset:3%;background:none;border:5px solid #f472b6bb;animation:ring 1.2s ease-in-out infinite}
+.pc{display:grid;place-items:center;pointer-events:none;z-index:2;transition:transform .28s cubic-bezier(.3,1.3,.5,1),opacity .2s,scale .2s;animation:pop .35s ease-out}
+.pc svg{width:88%;height:88%;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 3px 3px #0005)}
+.w svg{fill:#fff;stroke:#1d2556}.b svg{fill:#1b2148;stroke:#9fb0ff}
+.pc.drag{transition:none;z-index:5;scale:1.12}.pc.gone{opacity:0;scale:.5}
+#promo{display:none;position:absolute;inset:0;background:#050818cc;backdrop-filter:blur(4px);z-index:9;place-content:center;grid-auto-flow:column;gap:10px}
+#promo button{width:70px;height:70px;padding:6px;border-radius:14px;background:#ffffff1f}
+#promo svg{width:100%;height:100%}
+#status{margin-top:8px;display:flex;gap:10px;align-items:center;font-weight:600;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:44px}
+#status::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--b);box-shadow:0 0 10px var(--b);animation:pulse 1s infinite alternate}
+button,select,input{font:600 14px "Segoe UI",system-ui,sans-serif;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#ffffff14;color:var(--tx);cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;width:100%;min-width:0}
+select option{background:#151a38}
+input{cursor:text;font-weight:500}input::placeholder{color:var(--mut)}input:focus{outline:2px solid var(--b)}
+button:hover{background:#ffffff26;transform:translateY(-1px)}button:active{transform:scale(.97)}
+button.main{background:linear-gradient(135deg,var(--a),var(--b));border:0;font-size:16px;box-shadow:0 8px 24px #7c5cff55}
+button.main:hover{box-shadow:0 10px 30px #22d3ee66}
+.usr button,.row button{width:auto}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btns .main{grid-column:1/-1}
+ol{height:180px;overflow:auto;list-style:none;padding:0;border-radius:12px;background:#0003}
+li{display:grid;grid-template-columns:34px 1fr 1fr;padding:5px 10px;font:13px ui-monospace,Consolas,monospace}
+li:nth-child(even){background:#ffffff08}li span:first-child{color:var(--mut)}
+#note{color:var(--mut);font-size:13px}
+#msgs{height:150px;overflow:auto;background:#0003;border-radius:12px;padding:8px;font-size:13px;word-break:break-word;display:grid;gap:4px;align-content:start}
+#msgs div{animation:msg .25s ease-out}#msgs .me{color:#7ef0ff}
+.row{display:flex;gap:6px}
+#games{display:grid;gap:6px;max-height:240px;overflow:auto}
+#games button{font-size:12px;font-weight:500;text-align:left}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at 30% 20%,#2a1f6b,#0a0e1f 60%);animation:fade .5s}
+#gate .box{position:relative;width:min(100%,360px);display:grid;gap:12px;text-align:center;padding:28px 22px;border-radius:24px;background:#ffffff10;border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 30px 80px #000a;animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+.logo{width:76px;height:76px;margin:0 auto;display:grid;place-items:center;font-size:46px;border-radius:24px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 40px #7c5cff88;animation:float 3s ease-in-out infinite}
+#gate h1{font-size:34px;background:linear-gradient(90deg,#fff,#9fb0ff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub,.by,#gnote{color:var(--mut);font-size:13px}
+.fl{position:absolute;left:var(--x);bottom:-60px;font-size:44px;font-style:normal;opacity:.18;animation:up 14s linear infinite;animation-delay:var(--d)}
+@media (max-width:1000px){
+  main{grid-template-columns:1fr;grid-template-areas:"g" "l" "r"}
+  .game{width:min(100%,calc(100vh - 170px),720px)}
 }
-.hero{width:100%;border-radius:8px;box-shadow:0 0 0 4px #5b3b1f}.by{color:#999;font-size:13px}
+@media (orientation:landscape) and (max-height:520px){
+  body{padding:6px}.top{display:none}
+  main{grid-template-columns:calc(100vh - 120px) minmax(0,1fr);grid-template-areas:"g l" "g r";gap:8px}
+  .game{width:100%;position:sticky;top:0}
+  ol{height:90px}#msgs{height:80px}.bar{padding:2px}.clock{font-size:16px;padding:2px 10px}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="gate"><div class="box">
-  <svg class="hero" viewBox="0 0 320 80" role="img" aria-label="Shaxmat"><rect x="0" y="0" width="40" height="40" fill="#ecd2a4"/><rect x="40" y="0" width="40" height="40" fill="#b58660"/><rect x="80" y="0" width="40" height="40" fill="#ecd2a4"/><rect x="120" y="0" width="40" height="40" fill="#b58660"/><rect x="160" y="0" width="40" height="40" fill="#ecd2a4"/><rect x="200" y="0" width="40" height="40" fill="#b58660"/><rect x="240" y="0" width="40" height="40" fill="#ecd2a4"/><rect x="280" y="0" width="40" height="40" fill="#b58660"/><rect x="0" y="40" width="40" height="40" fill="#b58660"/><rect x="40" y="40" width="40" height="40" fill="#ecd2a4"/><rect x="80" y="40" width="40" height="40" fill="#b58660"/><rect x="120" y="40" width="40" height="40" fill="#ecd2a4"/><rect x="160" y="40" width="40" height="40" fill="#b58660"/><rect x="200" y="40" width="40" height="40" fill="#ecd2a4"/><rect x="240" y="40" width="40" height="40" fill="#b58660"/><rect x="280" y="40" width="40" height="40" fill="#ecd2a4"/><g transform="translate(2.5 42.5) scale(.8)" fill="#2e2a27" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><path d="M11 8h5v3h4V8h5v3h4V8h5v10l-5 3v11h3v2H13v-2h3V21l-5-3z"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(42.5 2.5) scale(.8)" fill="#f4ead2" stroke="#3a2c1c" stroke-width="1.5" stroke-linejoin="round"><path d="M12 34c1-9 4-14 9-17-2-1-4-1-6 0l1-5 5-5 2 3 5 2c5 3 7 9 7 22z"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(82.5 42.5) scale(.8)" fill="#f4ead2" stroke="#3a2c1c" stroke-width="1.5" stroke-linejoin="round"><circle cx="22.5" cy="12" r="5.5"/><path d="M17 19h11c0 6 3 9 4 15H13c1-6 4-9 4-15z"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(122.5 2.5) scale(.8)" fill="#f4ead2" stroke="#3a2c1c" stroke-width="1.5" stroke-linejoin="round"><path d="M21 2h3v4h4v3h-4v4h-3V9h-4V6h4z"/><path d="M11 21c0-5 5-8 11.5-8S34 16 34 21c0 5-4 7-3 13H14c1-6-3-8-3-13z"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(162.5 42.5) scale(.8)" fill="#2e2a27" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><path d="M8 12l5 15 4-12 5.5 12 5.5-12 4 12 5-15-3 22H11z"/><circle cx="8" cy="11" r="2.5"/><circle cx="17" cy="9" r="2.5"/><circle cx="22.5" cy="7" r="2.5"/><circle cx="28" cy="9" r="2.5"/><circle cx="37" cy="11" r="2.5"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(202.5 2.5) scale(.8)" fill="#2e2a27" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><circle cx="22.5" cy="12" r="5.5"/><path d="M17 19h11c0 6 3 9 4 15H13c1-6 4-9 4-15z"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(242.5 42.5) scale(.8)" fill="#2e2a27" stroke="#000" stroke-width="1.5" stroke-linejoin="round"><path d="M12 34c1-9 4-14 9-17-2-1-4-1-6 0l1-5 5-5 2 3 5 2c5 3 7 9 7 22z"/><path d="M9 41h27l-2-7H11z"/></g><g transform="translate(282.5 2.5) scale(.8)" fill="#f4ead2" stroke="#3a2c1c" stroke-width="1.5" stroke-linejoin="round"><path d="M11 8h5v3h4V8h5v3h4V8h5v10l-5 3v11h3v2H13v-2h3V21l-5-3z"/><path d="M9 41h27l-2-7H11z"/></g></svg>
-  <h1>ShohMot</h1><p>O‘ynash uchun akkaunt oching yoki akkauntga kiring</p>
-  <input id="user" placeholder="Ism (lotin harf/raqam)" autocomplete="username"><input id="pass" type="password" placeholder="Parol (kamida 6 belgi)" autocomplete="current-password">
-  <div class="btns"><button id="signin">Kirish</button><button id="signup">Ro‘yxatdan o‘tish</button></div>
-  <p id="gnote"></p>
-  <p class="by">Yaratuvchi: <b>Muhammadqodir</b></p>
-</div></div>
+<div id="gate">
+  <i class="fl" style="--x:8%;--d:0s">♞</i><i class="fl" style="--x:28%;--d:-4s">♜</i><i class="fl" style="--x:52%;--d:-8s">♛</i><i class="fl" style="--x:72%;--d:-2s">♚</i><i class="fl" style="--x:90%;--d:-10s">♝</i>
+  <div class="box">
+    <div class="logo">♞</div>
+    <h1>ShohMot</h1><p class="sub">Shaxmat va shashka: onlayn, do‘stlar bilan</p>
+    <input id="user" placeholder="Ism (lotin harf/raqam)" autocomplete="username"><input id="pass" type="password" placeholder="Parol (kamida 6 belgi)" autocomplete="current-password">
+    <div class="btns"><button id="signin" class="main">Kirish</button><button id="signup">Ro‘yxatdan o‘tish</button></div>
+    <p id="gnote"></p>
+    <p class="by">Yaratuvchi: <b>Muhammadqodir</b></p>
+  </div>
+</div>
+<header class="top"><div class="brand"><span>♞</span><b>ShohMot</b></div><div class="usr"><b id="who">Mehmon</b><button id="logout" hidden>Chiqish</button></div></header>
 <main>
-<section class="game">
-  <div class="bar"><b id="n0"></b><span class="clock" id="c0"></span></div>
-  <div id="board"><div id="promo"></div></div>
-  <div class="bar"><b id="n1"></b><span class="clock" id="c1"></span></div>
-</section>
-<aside>
-  <h1>ShohMot</h1>
-  <div class="btns"><b id="who">Mehmon</b><button id="logout" hidden>Chiqish</button></div>
-  <select id="game" aria-label="O‘yin"><option value="c">Shaxmat</option><option value="d">Shashka</option></select>
-  <select id="mode" aria-label="O‘yin turi"><option value="online">Onlayn (tasodifiy raqib)</option><option value="bot">Kompyuterga qarshi</option><option value="two">Ikki kishi</option></select>
-  <button id="friend">Do‘st bilan o‘ynash</button><input id="link" readonly hidden aria-label="Do‘st uchun havola">
-  <p id="status" role="status"></p>
-  <div id="player" class="btns" hidden><button id="prev">◀</button><button id="next">▶</button><button class="main" id="auto">Avto ko‘rish</button></div>
-  <p id="note"></p>
-  <ol id="moves"></ol>
-  <div class="btns"><button class="main" id="new">Yangi o‘yin</button><button id="resign">Taslim bo‘lish</button><button id="undo">Orqaga</button><button id="flip">Aylantirish</button><button id="full">To‘liq ekran</button></div>
-  <div id="cbox"><b id="ct">Umumiy chat</b><div id="msgs"></div><div class="row"><input id="cin" maxlength="200" placeholder="Xabar yozing..."><button id="csend">➤</button></div></div>
-  <div class="btns"><button id="mine">Mening o‘yinlarim</button><button id="all">Barcha o‘yinlar</button></div>
-  <div id="games"></div>
-</aside>
+  <section class="game">
+    <div class="bar"><b id="n0"></b><span class="clock" id="c0"></span></div>
+    <div id="board"><div id="promo"></div></div>
+    <div class="bar"><b id="n1"></b><span class="clock" id="c1"></span></div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="card left">
+    <h2>O‘yin</h2>
+    <select id="game" aria-label="O‘yin"><option value="c">Shaxmat</option><option value="d">Shashka</option></select>
+    <select id="mode" aria-label="O‘yin turi"><option value="online">Onlayn (tasodifiy raqib)</option><option value="bot">Kompyuterga qarshi</option><option value="two">Ikki kishi</option></select>
+    <button id="friend">Do‘st bilan o‘ynash</button><input id="link" readonly hidden aria-label="Do‘st uchun havola">
+    <button class="main" id="new">Yangi o‘yin</button>
+    <div class="btns"><button id="resign">Taslim bo‘lish</button><button id="undo">Orqaga</button><button id="flip">Aylantirish</button><button id="full">To‘liq ekran</button></div>
+  </section>
+  <section class="card right">
+    <div id="player" class="btns" hidden><button id="prev">◀</button><button id="next">▶</button><button class="main" id="auto">Avto ko‘rish</button></div>
+    <p id="note"></p>
+    <h2>Yurishlar</h2><ol id="moves"></ol>
+    <h2 id="ct">Umumiy chat</h2><div id="msgs"></div>
+    <div class="row"><input id="cin" maxlength="200" placeholder="Xabar yozing..."><button id="csend">➤</button></div>
+    <div class="btns"><button id="mine">Mening o‘yinlarim</button><button id="all">Barcha o‘yinlar</button></div>
+    <div id="games"></div>
+  </section>
 </main>
 <script>
 // Firebase sozlamangizni null o‘rniga qo‘ying:
@@ -258,7 +301,7 @@ function clocks(){
   for(const k of[0,1]){
     const e=$('c'+k),c=e.dataset.c,t=Math.ceil(time[c]);
     e.textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;
-    e.classList.toggle('on',!over&&S.turn===c);
+    e.classList.toggle('on',!over&&S.turn===c);e.classList.toggle('low',!over&&S.turn===c&&t<30);
   }
 }
 const nameOf=i=>'abcdefgh'[i%8]+(8-(i>>3));
